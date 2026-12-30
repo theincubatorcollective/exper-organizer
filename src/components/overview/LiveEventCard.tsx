@@ -9,10 +9,8 @@ const count = (n: number) => n.toLocaleString("en-GB");
 
 export function LiveEventCard({
   hero,
-  activeNow,
 }: {
   hero: NonNullable<Overview["hero"]>;
-  activeNow: number;
 }) {
   const { mode, event, detail, checkedIn, attendees, checkedInCapped } = hero;
   const zone = detail.timezone;
@@ -59,11 +57,9 @@ export function LiveEventCard({
           </div>
           {mode === "live" ? (
             <div>
-              <p className="text-[clamp(1.75rem,3vw,2.25rem)] font-medium">
-                {count(activeNow)}
-              </p>
+              <p className="text-[clamp(1.75rem,3vw,2.25rem)] font-medium">—</p>
               <p className="mt-1 text-[11px] text-muted">
-                active in the last 5 minutes
+                active participants are shown in Live Control
               </p>
             </div>
           ) : null}

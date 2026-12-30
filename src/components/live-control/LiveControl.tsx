@@ -104,7 +104,7 @@ export function LiveControl({
             Live Control
           </h1>
           <p className="mt-2 text-[11px] text-muted">
-            {`${data.eventTitle} · ${data.eventMeta}`}
+            {`Event scope: ${data.eventTitle} · ${data.eventMeta}`}
           </p>
         </div>
 
@@ -222,6 +222,7 @@ export function LiveControl({
           <RemindersCard reminders={data.reminders} />
           <IncidentsCard incidents={data.incidents} />
           <SafetyControlsCard
+            openIncidents={data.incidents.length}
             phase={phase}
             busy={phaseBusy}
             onPauseOrResume={() => void onPauseOrResume()}
@@ -293,7 +294,7 @@ function LivePromptCard({
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
-          aria-disabled="true"
+          disabled
           className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
         >
           <PauseIcon />
@@ -381,7 +382,7 @@ function ResponseStream({
               <button
                 type="button"
                 aria-label="More actions"
-                aria-disabled="true"
+                disabled
                 className="shrink-0 text-muted"
               >
                 ···
@@ -466,7 +467,7 @@ function PollResultsCard({
       </ul>
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-5 w-full cursor-not-allowed gap-2")}
       >
         <span aria-hidden>▣</span>
@@ -499,7 +500,7 @@ function PhotoModerationCard({
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
-          aria-disabled="true"
+          disabled
           className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
         >
           <span aria-hidden>✓</span>
@@ -507,7 +508,7 @@ function PhotoModerationCard({
         </button>
         <button
           type="button"
-          aria-disabled="true"
+          disabled
           className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-surface-2 px-5 py-2.5 text-xs font-semibold text-danger"
         >
           <span aria-hidden>×</span>
@@ -517,7 +518,7 @@ function PhotoModerationCard({
 
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-3 cursor-not-allowed")}
       >
         Review all
@@ -593,7 +594,7 @@ function RoomFeelCard({
   return (
     <Card title="How the room feels" aside={`${data.people} people`}>
       <div className="mt-4 flex justify-between text-[10px] text-muted">
-        <span>High energy</span>
+        <span>{data.people > 0 ? "Room reactions" : "No reactions yet"}</span>
         <span>{`${data.people} reactions · 5-min intervals`}</span>
       </div>
       {path ? (
@@ -619,7 +620,11 @@ function RoomFeelCard({
             ))}
           </div>
         </>
-      ) : null}
+      ) : (
+        <p className="mt-6 text-xs text-muted">
+          No room reactions yet. They will appear here when attendees react.
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-muted">
         {data.moods.map((mood) => (
           <span key={mood.label}>{`${mood.label} ${mood.count}`}</span>
@@ -642,6 +647,11 @@ function LeaderboardCard({
       <p className="mt-2 text-[11px] text-muted">
         Visible to attendees · Only opted-in public points
       </p>
+      {entries.length === 0 ? (
+        <p className="mt-4 text-xs text-muted">
+          No leaderboard entries yet. Points will appear here once attendees earn them.
+        </p>
+      ) : null}
       <ol className="mt-4 flex flex-col gap-4">
         {entries.map((entry, index) => (
           <li key={entry.name} className="flex items-baseline justify-between gap-3">
@@ -657,7 +667,7 @@ function LeaderboardCard({
       </ol>
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-5 cursor-not-allowed gap-2")}
       >
         <ExternalLinkIcon />
@@ -678,6 +688,9 @@ function SquadScoresCard({
         🔒 Only organisers and each squad can see their own scores. Never sent to
         the public display.
       </p>
+      {squads.length === 0 ? (
+        <p className="mt-4 text-xs text-muted">No squads yet for this event.</p>
+      ) : null}
       <ul className="mt-4 flex flex-col gap-4">
         {squads.map((squad) => (
           <li key={squad.name}>
@@ -708,6 +721,9 @@ function ArrivalsCard({
       <p className="mt-1 text-[11px] text-muted">
         {`${arrivals.registered.toLocaleString("en-GB")} registered people · ${arrivals.pending} pending`}
       </p>
+      {arrivals.recent.length === 0 ? (
+        <p className="mt-4 text-xs text-muted">No check-ins yet.</p>
+      ) : null}
       <ul className="mt-4 flex flex-col gap-3">
         {arrivals.recent.map((person) => (
           <li key={person.code}>
@@ -720,7 +736,7 @@ function ArrivalsCard({
       </ul>
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-5 cursor-not-allowed gap-2")}
       >
         <CheckInIcon />
@@ -737,6 +753,9 @@ function RemindersCard({
 }) {
   return (
     <Card title="Reminders" aside={`${reminders.length} scheduled`}>
+      {reminders.length === 0 ? (
+        <p className="mt-4 text-xs text-muted">No reminders scheduled.</p>
+      ) : null}
       <ul className="mt-4 flex flex-col gap-4">
         {reminders.map((item) => (
           <li key={item.id}>
@@ -750,7 +769,7 @@ function RemindersCard({
       </ul>
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-5 cursor-not-allowed gap-2")}
       >
         <BellIcon />
@@ -766,7 +785,12 @@ function IncidentsCard({
   incidents: LiveControlData["incidents"];
 }) {
   return (
-    <Card title="Incident log" aside="1 open">
+    <Card title="Incident log" aside={`${incidents.length} open`}>
+      {incidents.length === 0 ? (
+        <p className="mt-4 text-xs text-muted">
+          No incidents logged for this event.
+        </p>
+      ) : null}
       <ul className="mt-4 flex flex-col gap-4">
         {incidents.map((item) => (
           <li key={item.id}>
@@ -783,7 +807,7 @@ function IncidentsCard({
       </ul>
       <button
         type="button"
-        aria-disabled="true"
+        disabled
         className={buttonClasses("secondary", "mt-5 cursor-not-allowed gap-2")}
       >
         <PlusIcon />
@@ -794,11 +818,13 @@ function IncidentsCard({
 }
 
 function SafetyControlsCard({
+  openIncidents,
   phase,
   busy,
   onPauseOrResume,
   onEndEvent,
 }: {
+  openIncidents: number;
   phase: LiveControlData["livePhase"];
   busy: string | null;
   onPauseOrResume: () => void;
@@ -809,7 +835,8 @@ function SafetyControlsCard({
     <Card title="Event safety controls">
       <p className="mt-3 text-[11px] leading-relaxed text-muted">
         Pause stops prompts and timers across Live Control. Ending closes live
-        participation for everyone.
+        participation for everyone. {openIncidents} open incident
+        {openIncidents === 1 ? "" : "s"} in the log.
       </p>
       <div className="mt-4 flex flex-col gap-2">
         <button

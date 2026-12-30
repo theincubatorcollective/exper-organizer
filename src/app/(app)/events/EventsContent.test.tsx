@@ -11,7 +11,11 @@ const redirect = vi.hoisted(() =>
 );
 
 vi.mock("@/lib/server/events", () => ({ getEvents }));
-vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/navigation", () => ({
+  redirect,
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const data: EventsData = {
   nowIso: "2026-11-06T12:00:00Z",

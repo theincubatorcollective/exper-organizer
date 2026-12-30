@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { designSales } from "@/lib/sales/mock";
 import { Sales } from "./Sales";
@@ -14,7 +13,7 @@ describe("Sales", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sales" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Neon Solstice · NGN ledger · Orders and guest places are counted separately.",
+        "Event scope: Neon Solstice · NGN ledger · Orders and guest places are counted separately.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "NGN" })).toHaveAttribute(
@@ -60,17 +59,13 @@ describe("Sales", () => {
     expect(screen.getByText("Art X · Draft")).toBeInTheDocument();
   });
 
-  test("currency pills can switch active state", async () => {
-    const user = userEvent.setup();
+  test("other currency pills do not pretend to switch this ledger", () => {
     renderSales();
-    await user.click(screen.getByRole("button", { name: "USD" }));
-    expect(screen.getByRole("button", { name: "USD" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "USD" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "NGN" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("button", { name: "NGN" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(screen.getByText(/This page shows the NGN ledger/)).toBeInTheDocument();
   });
 });

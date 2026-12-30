@@ -12,7 +12,7 @@ export function Sales({
   data: SalesData;
   experienceId?: string;
 }) {
-  const [currency, setCurrency] = useState(data.activeCurrency);
+  const currency = data.activeCurrency;
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -79,7 +79,7 @@ export function Sales({
           <h1 className="text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.05] tracking-tight">
             Sales
           </h1>
-          <p className="mt-2 text-[11px] text-muted">{data.eventMeta}</p>
+          <p className="mt-2 text-[11px] text-muted">{`Event scope: ${data.eventMeta}`}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -88,11 +88,16 @@ export function Sales({
               key={code}
               type="button"
               aria-pressed={currency === code}
-              onClick={() => setCurrency(code)}
+              disabled={currency !== code}
+              title={
+                currency === code
+                  ? `${code} ledger`
+                  : `${code} sales are not part of this event ledger`
+              }
               className={`rounded-full px-4 py-2 text-xs font-semibold ${
                 currency === code
                   ? "bg-accent text-accent-fg"
-                  : "bg-surface-2 text-fg hover:bg-border"
+                  : "cursor-not-allowed bg-surface-2 text-muted opacity-70"
               }`}
             >
               {code}
@@ -100,10 +105,17 @@ export function Sales({
           ))}
         </div>
 
+        {data.currencies.length > 1 ? (
+          <p className="text-[11px] text-muted">
+            {`This page shows the ${currency} ledger for this event. Other currencies are listed only when this event has ticket types or orders in them.`}
+          </p>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            aria-disabled="true"
+            disabled
+            title="Event switching is not available yet"
             className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
           >
             {data.eventFilter}
@@ -113,7 +125,8 @@ export function Sales({
           </button>
           <button
             type="button"
-            aria-disabled="true"
+            disabled
+            title="Date filtering is not available yet"
             className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
           >
             {data.dateFilter}
@@ -124,16 +137,19 @@ export function Sales({
           <button
             type="button"
             onClick={() => void onExport()}
-            disabled={exporting || !experienceId}
+            disabled={exporting || !experienceId || data.ordersTotal === 0}
             className={buttonClasses(
               "secondary",
-              `gap-2 ${exporting || !experienceId ? "cursor-not-allowed opacity-70" : ""}`,
+              `gap-2 ${exporting || !experienceId || data.ordersTotal === 0 ? "cursor-not-allowed opacity-70" : ""}`,
             )}
           >
             <ExportIcon />
             {exporting ? "Exporting…" : "Export statement"}
           </button>
         </div>
+        {data.ordersTotal === 0 ? (
+          <p className="text-[11px] text-muted">No orders to export yet.</p>
+        ) : null}
         {exportError ? (
           <p role="alert" className="text-[11px] text-red-400">
             {exportError}

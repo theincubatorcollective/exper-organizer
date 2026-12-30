@@ -10,6 +10,7 @@ export function SetupFooter({
   onSaveDraft,
   saving = false,
   onPublish,
+  publishDisabledReason = null,
   publishing = false,
   error = null,
 }: {
@@ -18,6 +19,7 @@ export function SetupFooter({
   onSaveDraft?: () => void;
   saving?: boolean;
   onPublish?: () => void;
+  publishDisabledReason?: string | null;
   publishing?: boolean;
   error?: string | null;
 }) {
@@ -26,6 +28,11 @@ export function SetupFooter({
 
   return (
     <div className="flex flex-col gap-3">
+      {publishDisabledReason ? (
+        <p className="text-[11px] text-muted" role="alert">
+          {publishDisabledReason}
+        </p>
+      ) : null}
       {error ? (
         <p className="text-[11px] text-red-400" role="alert">
           {error}
@@ -73,10 +80,10 @@ export function SetupFooter({
           <button
             type="button"
             onClick={onPublish}
-            disabled={busy}
+            disabled={busy || Boolean(publishDisabledReason)}
             className={buttonClasses(
               "primary",
-              `gap-2 self-start sm:self-auto ${busy ? "cursor-not-allowed opacity-70" : ""}`,
+              `gap-2 self-start sm:self-auto ${busy || publishDisabledReason ? "cursor-not-allowed opacity-70" : ""}`,
             )}
           >
             {publishing ? "Publishing…" : step.nextLabel}

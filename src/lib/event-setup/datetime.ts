@@ -148,3 +148,11 @@ export function endNoteFromLabels(startLabel: string, endLabel: string): string 
   if (dayDiff === 1) return `Ends the following day · ${duration}`;
   return `Ends ${dayDiff} days later · ${duration}`;
 }
+
+/** True when a setup start label is not in the future. Uses the same local
+ * interpretation as labelToIso when the draft is sent to the API. */
+export function isPastEventLabel(label: string, now: Date = new Date()): boolean {
+  const parts = parseEventLabel(label);
+  const date = parts ? partsToDate(parts) : null;
+  return date !== null && date.getTime() <= now.getTime();
+}

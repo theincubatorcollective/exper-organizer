@@ -8,6 +8,7 @@ import {
   savedAtLabelNow,
   updateExperienceFromDraft,
 } from "@/lib/event-setup/api";
+import { isPastEventLabel } from "@/lib/event-setup/datetime";
 import { stepById } from "@/lib/event-setup/steps";
 import type { SetupStepId } from "@/lib/event-setup/types";
 import { AttendeePreview } from "./AttendeePreview";
@@ -72,7 +73,15 @@ export function SetupShell({
     }
   }
 
+  const publishDisabledReason = isPastEventLabel(draft.startLabel)
+    ? "This event starts in the past. Update the date before publishing."
+    : null;
+
   async function onPublish() {
+    if (publishDisabledReason) {
+      setError(publishDisabledReason);
+      return;
+    }
     setError(null);
     setPublishing(true);
     try {
@@ -135,6 +144,7 @@ export function SetupShell({
         onSaveDraft={showSaveDraft ? onSaveDraft : undefined}
         saving={saving}
         onPublish={stepId === "review" ? onPublish : undefined}
+        publishDisabledReason={stepId === "review" ? publishDisabledReason : null}
         publishing={publishing}
         error={error}
       />

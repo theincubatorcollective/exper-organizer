@@ -127,7 +127,7 @@ describe("getOverview", () => {
     expect(calls).toHaveLength(0);
   });
 
-  test("assembles the overview from the backend and the mock", async () => {
+  test("assembles the overview from the backend without mock panels", async () => {
     stubBackend({});
     const result = await getOverview(now);
     if (!result.ok) throw new Error("expected ok");
@@ -141,7 +141,7 @@ describe("getOverview", () => {
     expect(data.hero?.checkedIn).toBe(1);
     expect(data.comingUp.total).toBe(2);
     expect(data.comingUp.items.map((e) => e.id)).toEqual(["up1", "up2"]);
-    expect(data.mock.room.reactions).toBe(312);
+    expect(data.attention).toEqual([]);
   });
 
   test("sends the access token as a bearer header", async () => {

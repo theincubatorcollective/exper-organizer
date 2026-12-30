@@ -268,11 +268,14 @@ export function buildTeamData(
   const roleOption =
     roles.find((role) => role.key === selected?.roleKey) ?? null;
 
+  const activeCount = members.filter((member) => member.status !== "pending").length;
+  const pendingCount = members.length - activeCount;
+  void total;
   return {
     eventMeta: workspaceName
       ? `${workspaceName} · Give people the access they need, and nothing more.`
       : "Give people the access they need, and nothing more.",
-    memberCount: `${total} ${total === 1 ? "member" : "members"}`,
+    memberCount: `${activeCount} ${activeCount === 1 ? "member" : "members"}${pendingCount ? ` · ${pendingCount} pending` : ""}`,
     members,
     roles,
     selectedMemberId: selected?.id ?? null,

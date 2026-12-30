@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Card } from "@/components/overview/Card";
-import { formatEventLabelShort } from "@/lib/event-setup/datetime";
+import { formatEventLabelShort, isPastEventLabel } from "@/lib/event-setup/datetime";
 import { totalGuestCapacity } from "@/lib/event-setup/mock";
 import { useEventSetup } from "../EventSetupProvider";
 import { SetupField, SetupSelect } from "../SetupField";
@@ -17,6 +17,7 @@ const VISIBILITY = [
 export function ReviewStep() {
   const { draft, setDraft } = useEventSetup();
   const capacity = totalGuestCapacity(draft.tickets);
+  const startsInPast = isPastEventLabel(draft.startLabel);
 
   return (
     <SetupShell stepId="review">
@@ -58,11 +59,15 @@ export function ReviewStep() {
             aria-hidden
             className="mt-0.5 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-fg"
           >
-            ✓
+            {startsInPast ? "!" : "✓"}
           </span>
           <div>
-            <p className="text-sm">5 / 5 checked</p>
-            <p className="mt-1 text-[11px] text-muted">{draft.checklistNote}</p>
+            <p className="text-sm">{startsInPast ? "4 / 5 checked" : "5 / 5 checked"}</p>
+            <p className="mt-1 text-[11px] text-muted">
+              {startsInPast
+                ? "Start date is in the past. Update Date & venue before publishing."
+                : draft.checklistNote}
+            </p>
           </div>
         </div>
 

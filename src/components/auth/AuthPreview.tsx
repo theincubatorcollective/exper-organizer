@@ -15,7 +15,7 @@ export function AuthPreview() {
     >
       <div className="flex items-center gap-2 bg-accent px-4 py-2 text-[11px] font-semibold text-accent-fg">
         <span className="size-1.5 rounded-full bg-accent-fg" />
-        Live now · Neon Solstice · 1,240 inside
+        Preview · Sample live control · Neon Solstice
       </div>
 
       <div className="grid grid-cols-[8.5rem_1fr] bg-bg/60">

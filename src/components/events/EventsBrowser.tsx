@@ -57,16 +57,24 @@ function CalendarIcon() {
 export function EventsBrowser({ events, nowIso, truncated }: EventsData) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [tab, setTab] = useState<EventTab>(() =>
-    initialTab(searchParams.get("tab")),
-  );
+  const tabParam = searchParams.get("tab");
+  const [tabOverride, setTabOverride] = useState<{
+    from: string | null;
+    tab: EventTab;
+  } | null>(null);
+  const tab =
+    tabOverride && tabOverride.from === tabParam
+      ? tabOverride.tab
+      : initialTab(tabParam);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
   const now = new Date(nowIso);
 
   function selectTab(next: EventTab) {
-    setTab(next);
-    const params = new URLSearchParams(searchParams.toString());
+    setTabOverride({ from: tabParam, tab: next });
+    const params = new URLSearchParams(
+      typeof window === "undefined" ? searchParams.toString() : window.location.search,
+    );
     if (next === "upcoming") params.delete("tab");
     else params.set("tab", next);
     const queryString = params.toString();
@@ -181,7 +189,7 @@ export function EventsBrowser({ events, nowIso, truncated }: EventsData) {
         ) : (
           <div className="mt-2">
             {shown.map((event) => (
-              <EventRowItem key={event.id} event={event} />
+              <EventRowItem key={event.id} event={event} nowIso={nowIso} />
             ))}
           </div>
         )}

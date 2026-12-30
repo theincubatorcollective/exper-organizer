@@ -40,15 +40,14 @@ describe("ExperienceBuilder", () => {
     expect(screen.getByRole("button", { name: "Upload my photo" })).toBeInTheDocument();
   });
 
-  test("Add / Save prompt / Save version are enabled; Import stays disabled", () => {
+  test("Add is enabled; unchanged Save and Import stay disabled with reasons", () => {
     renderBuilder();
     expect(screen.getByRole("button", { name: "Add prompt" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Save prompt" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Save version" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Import from event" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Save prompt" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save version" })).toBeDisabled();
+    expect(screen.getByText(/No unsaved changes/)).toBeInTheDocument();
+    expect(screen.getByText(/Import is not available/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import from event" })).toBeDisabled();
   });
 
   test("preview Send explains it does not go to attendees", async () => {

@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { ShellSkeleton } from "@/components/app/ShellSkeleton";
-import { mockOverview } from "@/lib/overview/mock";
 import { getShellIdentity } from "@/lib/server/overview";
 
 async function Shell({ children }: { children: ReactNode }) {
@@ -17,7 +16,7 @@ async function Shell({ children }: { children: ReactNode }) {
     <AppShell
       workspaceName={names.workspaceName}
       userName={names.userName}
-      roleLine={mockOverview().roleLine}
+      roleLine="Organizer workspace"
     >
       {children}
     </AppShell>
