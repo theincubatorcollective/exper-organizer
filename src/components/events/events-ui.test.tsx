@@ -189,6 +189,24 @@ describe("EventsBrowser", () => {
     expect(screen.getByText("Draft")).toBeInTheDocument();
   });
 
+  test("a past-dated draft cannot be published until its date is updated", async () => {
+    const user = userEvent.setup();
+    renderBrowser([
+      row({
+        id: "past-draft",
+        title: "Past Draft",
+        status: "draft",
+        startsAt: "2026-10-01T18:00:00Z",
+        endsAt: "2026-10-01T22:00:00Z",
+      }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Drafts" }));
+    expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
+    expect(
+      screen.getByText("Update the date before publishing."),
+    ).toBeInTheDocument();
+  });
+
   test("shows the page title, subtitle and timezone note", () => {
     renderBrowser();
     expect(screen.getByRole("heading", { level: 1, name: "Your events" })).toBeInTheDocument();

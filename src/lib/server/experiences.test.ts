@@ -8,7 +8,7 @@ import { designEventDraft } from "@/lib/event-setup/mock";
 describe("experience edit/publish helpers", () => {
   test("toApiCategory maps Basics labels", () => {
     expect(toApiCategory("Music & nightlife")).toBe("music");
-    expect(toApiCategory("Arts & culture")).toBe("arts");
+    expect(toApiCategory("Arts & culture")).toBe("culture");
     expect(toApiCategory("Food & drink")).toBe("food");
   });
 

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
+import { emptyLiveControl } from "@/lib/live-control/empty";
 import { designLiveControl } from "@/lib/live-control/mock";
 import { LiveControl } from "./LiveControl";
 
@@ -79,6 +80,21 @@ describe("LiveControl", () => {
     expect(
       screen.getByText("Counting how many people are filming him."),
     ).toBeInTheDocument();
+  });
+
+  test("empty panels explain themselves and incident count matches the log", () => {
+    render(
+      <LiveControl
+        data={emptyLiveControl({ eventTitle: "Quiet Night", eventMeta: "Lagos" })}
+        experienceId="exp-empty"
+      />,
+    );
+    expect(screen.getByText(/Event scope: Quiet Night/)).toBeInTheDocument();
+    expect(screen.getByText(/No leaderboard entries yet/)).toBeInTheDocument();
+    expect(screen.getByText("No squads yet for this event.")).toBeInTheDocument();
+    expect(screen.getByText("No incidents logged for this event.")).toBeInTheDocument();
+    expect(screen.getByText("0 open")).toBeInTheDocument();
+    expect(screen.queryByText("1 open")).not.toBeInTheDocument();
   });
 
   test("poll, photo and lower panels match the Figma structure", () => {

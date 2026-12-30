@@ -119,7 +119,7 @@ export function Attendees({
         <h1 className="text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.05] tracking-tight">
           Attendees / Check-in
         </h1>
-        <p className="mt-2 text-[11px] text-muted">{data.eventMeta}</p>
+        <p className="mt-2 text-[11px] text-muted">{`Event scope: ${data.eventMeta}`}</p>
       </header>
 
       <section
@@ -170,10 +170,11 @@ export function Attendees({
         <button
           type="button"
           onClick={() => void onExport()}
-          disabled={exporting}
+          disabled={exporting || data.totals.all === 0}
+          title={data.totals.all === 0 ? "No guests to export yet" : undefined}
           className={buttonClasses(
             "secondary",
-            `gap-2 ${exporting ? "cursor-not-allowed opacity-70" : ""}`,
+            `gap-2 ${exporting || data.totals.all === 0 ? "cursor-not-allowed opacity-70" : ""}`,
           )}
         >
           <ExportIcon />
@@ -299,7 +300,7 @@ export function Attendees({
           ) : (
             <button
               type="button"
-              aria-disabled="true"
+              disabled
               className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
             >
               Next page

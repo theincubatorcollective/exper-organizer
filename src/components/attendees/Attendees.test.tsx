@@ -21,7 +21,7 @@ describe("Attendees", () => {
       screen.getByRole("heading", { level: 1, name: "Attendees / Check-in" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Neon Solstice · Main entrance · Africa/Lagos · 25 Oct 2024"),
+      screen.getByText("Event scope: Neon Solstice · Main entrance · Africa/Lagos · 25 Oct 2024"),
     ).toBeInTheDocument();
     expect(screen.getByText("1,240")).toBeInTheDocument();
     expect(screen.getByText("1,216")).toBeInTheDocument();

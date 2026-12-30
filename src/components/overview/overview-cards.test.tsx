@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { sparklinePath } from "@/lib/overview/sparkline";
-import type { ComingUpItem, MockOverview, Overview } from "@/lib/overview/types";
+import type { ComingUpItem, Overview } from "@/lib/overview/types";
 import { AttentionList } from "./AttentionList";
 import { ComingUp } from "./ComingUp";
 import { LiveEventCard } from "./LiveEventCard";
@@ -59,7 +58,7 @@ describe("PageHeading", () => {
 
 describe("LiveEventCard", () => {
   test("shows a live event with its badge, title, window and venue", () => {
-    render(<LiveEventCard hero={liveHero} activeNow={876} />);
+    render(<LiveEventCard hero={liveHero} />);
     expect(screen.getByText("LIVE NOW · Africa/Lagos · UTC+01:00")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: "Neon Solstice" }),
@@ -72,16 +71,18 @@ describe("LiveEventCard", () => {
     ).toBeInTheDocument();
   });
 
-  test("shows the check-in and live-activity numbers", () => {
-    render(<LiveEventCard hero={liveHero} activeNow={876} />);
+  test("shows check-in numbers without inventing live activity", () => {
+    render(<LiveEventCard hero={liveHero} />);
     expect(screen.getByText("1,216")).toBeInTheDocument();
     expect(screen.getByText("checked in / 1,240 attendees")).toBeInTheDocument();
-    expect(screen.getByText("876")).toBeInTheDocument();
-    expect(screen.getByText("active in the last 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByText("876")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("active participants are shown in Live Control"),
+    ).toBeInTheDocument();
   });
 
   test("Open Live Control and Check in guests link to their pages", () => {
-    render(<LiveEventCard hero={liveHero} activeNow={876} />);
+    render(<LiveEventCard hero={liveHero} />);
     expect(screen.getByRole("link", { name: "Open Live Control" })).toHaveAttribute(
       "href",
       `/live-control?experienceId=${liveHero.event.id}`,
@@ -93,10 +94,10 @@ describe("LiveEventCard", () => {
   });
 
   test("an upcoming event says UP NEXT and hides the live-activity number", () => {
-    render(<LiveEventCard hero={{ ...liveHero, mode: "upcoming" }} activeNow={876} />);
+    render(<LiveEventCard hero={{ ...liveHero, mode: "upcoming" }} />);
     expect(screen.getByText("UP NEXT · Africa/Lagos · UTC+01:00")).toBeInTheDocument();
     expect(
-      screen.queryByText("active in the last 5 minutes"),
+      screen.queryByText("active participants are shown in Live Control"),
     ).not.toBeInTheDocument();
   });
 
@@ -104,7 +105,6 @@ describe("LiveEventCard", () => {
     render(
       <LiveEventCard
         hero={{ ...liveHero, checkedIn: 0, attendees: 0 }}
-        activeNow={0}
       />,
     );
     expect(screen.getByText("checked in / 0 attendees")).toBeInTheDocument();
@@ -115,7 +115,6 @@ describe("LiveEventCard", () => {
     render(
       <LiveEventCard
         hero={{ ...liveHero, checkedIn: 1850, attendees: 3200, checkedInCapped: true }}
-        activeNow={10}
       />,
     );
     expect(screen.getByText("1,850+")).toBeInTheDocument();
@@ -126,7 +125,6 @@ describe("LiveEventCard", () => {
     const { container } = render(
       <LiveEventCard
         hero={{ ...liveHero, detail: { ...liveHero.detail, coverImageUrl: null } }}
-        activeNow={1}
       />,
     );
     const img = container.querySelector("img");
@@ -144,7 +142,6 @@ describe("LiveEventCard", () => {
             venue: { name: null, city: "Lagos", address: null },
           },
         }}
-        activeNow={1}
       />,
     );
     expect(screen.getByText("Lagos")).toBeInTheDocument();
@@ -217,60 +214,22 @@ describe("ComingUp", () => {
   });
 });
 
-const room: MockOverview["room"] = {
-  mood: "High energy",
-  reactions: 312,
-  series: [
-    { label: "20:45", value: 1 },
-    { label: "20:50", value: 3 },
-    { label: "20:55", value: 2 },
-    { label: "21:00", value: 5 },
-    { label: "21:05", value: 4 },
-    { label: "21:10", value: 6 },
-    { label: "21:41", value: 5 },
-  ],
-};
-
 describe("RoomPulse", () => {
-  test("draws the series as a line and labels the ends of the time axis", () => {
-    const { container } = render(<RoomPulse room={room} />);
-    const svg = container.querySelector("svg")!;
-    const [, , width, height] = svg.getAttribute("viewBox")!.split(" ").map(Number);
-    const path = svg.querySelector("path[data-series]")!;
-    expect(path.getAttribute("d")).toBe(
-      sparklinePath(room.series.map((p) => p.value), width, height),
-    );
-    expect(screen.getByText("20:45")).toBeInTheDocument();
-    expect(screen.getByText("21:41")).toBeInTheDocument();
-  });
-
-  test("shows the mood, reaction count and the honest footnote", () => {
-    render(<RoomPulse room={room} />);
-    expect(screen.getByText("High energy")).toBeInTheDocument();
-    expect(screen.getByText("312 reactions · 5-min intervals")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Electric is the most selected feeling. Based on 312 attendees, not the full room.",
-      ),
-    ).toBeInTheDocument();
-  });
-
-  test("with too little data it says so instead of drawing nothing", () => {
-    const { container } = render(
-      <RoomPulse room={{ ...room, series: [{ label: "20:45", value: 1 }] }} />,
-    );
-    expect(container.querySelector("path[data-series]")).toBeNull();
-    expect(screen.getByText("No reactions yet.")).toBeInTheDocument();
+  test("says reactions are not connected instead of showing sample data", () => {
+    render(<RoomPulse />);
+    expect(screen.getByRole("heading", { name: /Tonight's room/ })).toBeInTheDocument();
+    expect(screen.getByText(/Room reactions are not connected/)).toBeInTheDocument();
+    expect(screen.queryByText(/312 reactions/)).not.toBeInTheDocument();
   });
 });
 
 describe("AttentionList", () => {
   const items = [
-    { title: "Art X is still a draft", detail: "Berlin · Venue and access need review", action: "Continue" },
+    { title: "Art X is still a draft", detail: "Berlin · Venue and access need review", action: "Continue", href: "/events/setup/basics?id=art-x" },
     { title: "13 moments waiting for review", detail: "Neon Solstice · Oldest submission 2 min ago", action: "Review" },
   ];
 
-  test("lists each item with its detail and a disabled action", () => {
+  test("lists each item with its detail and action", () => {
     render(<AttentionList items={items} />);
     expect(
       screen.getByRole("heading", { name: "Your attention, in order" }),
@@ -279,7 +238,7 @@ describe("AttentionList", () => {
     expect(
       screen.getByText("Berlin · Venue and access need review"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Continue/)).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("link", { name: /Continue/ })).toHaveAttribute("href", "/events/setup/basics?id=art-x");
     expect(screen.getByText(/Review/)).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -290,19 +249,10 @@ describe("AttentionList", () => {
 });
 
 describe("TeamActivity", () => {
-  test("lists what the team did and when", () => {
-    render(
-      <TeamActivity
-        items={[{ text: "Kemi approved 8 photos", meta: "21:39 WAT · Moments" }]}
-      />,
-    );
-    expect(screen.getByRole("heading", { name: "Team activity" })).toBeInTheDocument();
-    expect(screen.getByText("Kemi approved 8 photos")).toBeInTheDocument();
-    expect(screen.getByText("21:39 WAT · Moments")).toBeInTheDocument();
-  });
-
-  test("says so when there is no activity", () => {
-    render(<TeamActivity items={[]} />);
-    expect(screen.getByText("No activity yet.")).toBeInTheDocument();
+  test("says activity is not connected instead of showing sample activity", () => {
+    render(<TeamActivity />);
+    expect(screen.getByRole("heading", { name: /Team activity/ })).toBeInTheDocument();
+    expect(screen.getByText(/Team activity is not connected yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/Kemi approved/)).not.toBeInTheDocument();
   });
 });

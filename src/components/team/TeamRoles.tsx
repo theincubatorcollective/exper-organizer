@@ -68,6 +68,11 @@ export function TeamRoles({ data }: { data: TeamData }) {
     setMessage(null);
   }
 
+  const dirty =
+    selected !== null &&
+    (draftRole !== selected.roleKey ||
+      draftAccess !== selected.eventAccess ||
+      JSON.stringify(draftPermissions) !== JSON.stringify(selected.permissions));
   const roleLabel =
     data.roles.find((role) => role.key === draftRole)?.label ?? draftRole;
   const accessLabel =
@@ -188,13 +193,17 @@ export function TeamRoles({ data }: { data: TeamData }) {
             </button>
             <button
               type="button"
-              aria-disabled="true"
-              className={buttonClasses("secondary", "cursor-not-allowed")}
+              disabled
+              title="Audit log is not available from the organizer API yet"
+              className={buttonClasses("secondary", "cursor-not-allowed opacity-70")}
             >
               View audit log
             </button>
           </div>
         </div>
+        <p className="text-[11px] text-muted">
+          Audit log is not available from the organizer API yet.
+        </p>
         {inviteOpen ? (
           <form
             onSubmit={(event) => void onInvite(event)}
@@ -364,14 +373,17 @@ export function TeamRoles({ data }: { data: TeamData }) {
                 type="button"
                 disabled={
                   busy === "save" ||
+                  !dirty ||
                   selected.isOwner ||
                   selected.status === "pending"
                 }
+                title={!dirty ? "No unsaved changes" : undefined}
                 onClick={() => void onSave()}
                 className={buttonClasses(
                   "primary",
                   `mt-5 ${
                     busy === "save" ||
+                    !dirty ||
                     selected.isOwner ||
                     selected.status === "pending"
                       ? "cursor-not-allowed opacity-70"

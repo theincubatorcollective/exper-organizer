@@ -635,13 +635,6 @@ function buildEventLine(
     hourCycle: "h23",
   }).format(now);
   const offset = zoneLabel(timezone, now);
-  const meta = [
-    venue || null,
-    `${clock} ${offset}`,
-    `${timezone}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
   // Prefer a compact live clock line; keep venue + zone.
   return {
     title,

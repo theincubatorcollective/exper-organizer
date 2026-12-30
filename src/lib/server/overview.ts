@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { coverFromExperiencePayload } from "@/lib/events/cover";
-import { mockOverview } from "@/lib/overview/mock";
+import { isPendingReviewStatus, isPublishedStatus } from "@/lib/events/classify";
 import { selectComingUp, selectHero } from "@/lib/overview/select";
 import type {
+  AttentionItem,
   ComingUpItem,
   EventDetail,
   EventSummary,
@@ -145,6 +146,54 @@ async function withTimezone(
   return { ...event, timezone: result.ok ? result.data.timezone : "UTC" };
 }
 
+function attentionFromEvents(events: EventSummary[], at: Date): AttentionItem[] {
+  const ranked = events
+    .map((event) => {
+      const start = Date.parse(event.startsAt);
+      const place = [event.venue.name, event.venue.city].filter(Boolean).join(" · ");
+      if (isPendingReviewStatus(event.status)) {
+        return {
+          rank: 0,
+          start,
+          item: {
+            title: `${event.title} is pending review`,
+            detail: place || "Waiting for review before it can be listed.",
+            action: "View events",
+            href: "/events?tab=drafts",
+          },
+        };
+      }
+      if (!isPublishedStatus(event.status) && Number.isFinite(start) && start < at.getTime()) {
+        return {
+          rank: 1,
+          start,
+          item: {
+            title: `${event.title} is a past-dated draft`,
+            detail: "Update the date before publishing.",
+            action: "Continue setup",
+            href: `/events/setup/basics?id=${encodeURIComponent(event.id)}`,
+          },
+        };
+      }
+      if (!isPublishedStatus(event.status)) {
+        return {
+          rank: 2,
+          start,
+          item: {
+            title: `${event.title} is still a draft`,
+            detail: place || "Finish setup when you are ready to publish.",
+            action: "Continue setup",
+            href: `/events/setup/basics?id=${encodeURIComponent(event.id)}`,
+          },
+        };
+      }
+      return null;
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+    .sort((a, b) => a.rank - b.rank || a.start - b.start);
+  return ranked.slice(0, 3).map((entry) => entry.item);
+}
+
 export async function getOverview(now?: Date): Promise<OverviewResult> {
   const bearer = await readToken();
   if (!bearer) return UNAUTHORIZED;
@@ -179,7 +228,7 @@ export async function getOverview(now?: Date): Promise<OverviewResult> {
       workspaceName: workspaceNameFrom(workspace, me.data),
       hero,
       comingUp: { items, total: comingUp.total },
-      mock: mockOverview(),
+      attention: attentionFromEvents(events, at),
     },
   };
 }

@@ -97,8 +97,9 @@ describe("Event setup flow", () => {
   test("Review summarises every section with edit links", () => {
     renderStep(<ReviewStep />);
     expect(screen.getByText("Ready for the room?")).toBeInTheDocument();
-    expect(screen.getByText("5 / 5 checked")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Publish event/ })).toBeEnabled();
+    expect(screen.getByText("4 / 5 checked")).toBeInTheDocument();
+    expect(screen.getByText(/Start date is in the past/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Publish event/ })).toBeDisabled();
     const editLinks = screen.getAllByRole("link", { name: "Edit" });
     expect(editLinks).toHaveLength(4);
   });

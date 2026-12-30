@@ -38,14 +38,14 @@ export async function OverviewContent() {
     );
   }
 
-  const { hero, comingUp, mock } = result.data;
+  const { hero, comingUp, attention } = result.data;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <PageHeading now={new Date()} />
 
       {hero ? (
-        <LiveEventCard hero={hero} activeNow={mock.activeNow} />
+        <LiveEventCard hero={hero} />
       ) : (
         <Card>
           <p className="text-sm font-medium">No live or upcoming event yet.</p>
@@ -65,11 +65,11 @@ export async function OverviewContent() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
           <ComingUp items={comingUp.items} total={comingUp.total} />
-          <AttentionList items={mock.attention} />
+          <AttentionList items={attention} />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <RoomPulse room={mock.room} />
-          <TeamActivity items={mock.team} />
+          <RoomPulse />
+          <TeamActivity />
         </div>
       </div>
     </div>

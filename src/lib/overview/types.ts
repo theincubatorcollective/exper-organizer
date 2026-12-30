@@ -24,16 +24,11 @@ export type ComingUpItem = EventSummary & {
 
 export type Hero = { mode: "live" | "upcoming"; event: EventSummary };
 
-export type MockOverview = {
-  room: {
-    mood: string;
-    reactions: number;
-    series: { label: string; value: number }[];
-  };
-  activeNow: number;
-  attention: { title: string; detail: string; action: string }[];
-  team: { text: string; meta: string }[];
-  roleLine: string;
+export type AttentionItem = {
+  title: string;
+  detail: string;
+  action: string;
+  href?: string;
 };
 
 export type Overview = {
@@ -48,5 +43,5 @@ export type Overview = {
       })
     | null;
   comingUp: { items: ComingUpItem[]; total: number };
-  mock: MockOverview;
+  attention: AttentionItem[];
 };

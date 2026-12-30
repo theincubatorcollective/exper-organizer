@@ -45,5 +45,6 @@ export type SalesData = {
     paidCount: string;
     orders: RecentOrder[];
   };
+  ordersTotal: number;
   ledgers: Ledger[];
 };

@@ -93,6 +93,7 @@ export function designSales(): SalesData {
         },
       ],
     },
+    ordersTotal: 1012,
     ledgers: [
       {
         id: "l1",

@@ -5,7 +5,13 @@ import { useState } from "react";
 import { buttonClasses } from "@/components/auth/Button";
 import { publishExperienceAndConfirm } from "@/lib/event-setup/api";
 
-export function PublishEventButton({ experienceId }: { experienceId: string }) {
+export function PublishEventButton({
+  experienceId,
+  disabledReason = null,
+}: {
+  experienceId: string;
+  disabledReason?: string | null;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,14 +38,19 @@ export function PublishEventButton({ experienceId }: { experienceId: string }) {
       <button
         type="button"
         onClick={onPublish}
-        disabled={busy}
+        disabled={busy || Boolean(disabledReason)}
         className={buttonClasses(
           "primary",
-          busy ? "cursor-not-allowed opacity-70" : "",
+          busy || disabledReason ? "cursor-not-allowed opacity-70" : "",
         )}
       >
         {busy ? "Publishing…" : "Publish"}
       </button>
+      {disabledReason ? (
+        <p className="max-w-[14rem] text-[10px] leading-snug text-muted">
+          {disabledReason}
+        </p>
+      ) : null}
       {error ? (
         <p className="max-w-[14rem] text-[10px] leading-snug text-red-400" role="alert">
           {error}

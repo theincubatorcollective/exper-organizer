@@ -45,6 +45,10 @@ export function ExperienceBuilder({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState(() =>
+    JSON.stringify(data.prompts),
+  );
+  const dirty = JSON.stringify(prompts) !== savedSnapshot;
 
   const selected = prompts.find((p) => p.id === selectedId) ?? prompts[0];
 
@@ -77,6 +81,7 @@ export function ExperienceBuilder({
         setError(result.message);
         return;
       }
+      setSavedSnapshot(JSON.stringify(prompts));
       setMeta(`Run-of-show · saved just now`);
       setMessage("Run of show saved.");
     } finally {
@@ -92,7 +97,7 @@ export function ExperienceBuilder({
             Experience Builder
           </h1>
           <p className="mt-2 text-[11px] text-muted">
-            {`${data.eventTitle} · ${meta}`}
+            {`Event scope: ${data.eventTitle} · ${meta}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,8 +111,9 @@ export function ExperienceBuilder({
           </button>
           <button
             type="button"
-            aria-disabled="true"
-            className={buttonClasses("secondary", "cursor-not-allowed gap-2")}
+            disabled
+            title="Import is not available from the organizer API yet"
+            className={buttonClasses("secondary", "cursor-not-allowed gap-2 opacity-70")}
           >
             <span aria-hidden>📁</span>
             Import from event
@@ -115,16 +121,21 @@ export function ExperienceBuilder({
           <button
             type="button"
             onClick={() => void onSave()}
-            disabled={saving}
+            disabled={saving || !dirty}
+            title={!dirty ? "No unsaved changes" : undefined}
             className={buttonClasses(
               "secondary",
-              `gap-2 ${saving ? "cursor-not-allowed opacity-70" : ""}`,
+              `gap-2 ${saving || !dirty ? "cursor-not-allowed opacity-70" : ""}`,
             )}
           >
             <span aria-hidden>✓</span>
             {saving ? "Saving…" : "Save version"}
           </button>
         </div>
+        <p className="text-[11px] text-muted">
+          Import is not available from the organizer API yet.
+          {!dirty ? " No unsaved changes." : ""}
+        </p>
         {error ? (
           <p role="alert" className="text-[11px] text-red-400">
             {error}
@@ -150,6 +161,7 @@ export function ExperienceBuilder({
             onChange={updateSelected}
             disclaimer={data.disclaimer}
             saving={saving}
+            canSave={dirty}
             onSave={() => void onSave()}
             onRemove={() => {
               setPrompts((current) => {
@@ -164,6 +176,14 @@ export function ExperienceBuilder({
         ) : null}
 
         {selected ? <PromptPreview prompt={selected} /> : null}
+        {prompts.length === 0 ? (
+          <Card>
+            <p className="text-sm font-medium">No prompts yet.</p>
+            <p className="mt-2 text-[11px] text-muted">
+              Add a prompt to build the run of show for this event.
+            </p>
+          </Card>
+        ) : null}
       </div>
     </div>
   );
@@ -241,6 +261,7 @@ function EditorCard({
   onChange,
   disclaimer,
   saving,
+  canSave,
   onSave,
   onRemove,
 }: {
@@ -250,6 +271,7 @@ function EditorCard({
   onChange: (patch: Partial<BuilderPrompt>) => void;
   disclaimer: string;
   saving: boolean;
+  canSave: boolean;
   onSave: () => void;
   onRemove: () => void;
 }) {
@@ -360,10 +382,11 @@ function EditorCard({
         <button
           type="button"
           onClick={onSave}
-          disabled={saving}
+          disabled={saving || !canSave}
+          title={!canSave ? "No unsaved changes" : undefined}
           className={buttonClasses(
             "primary",
-            saving ? "cursor-not-allowed opacity-70" : "",
+            saving || !canSave ? "cursor-not-allowed opacity-70" : "",
           )}
         >
           {saving ? "Saving…" : "Save prompt"}

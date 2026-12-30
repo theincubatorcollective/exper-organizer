@@ -18,11 +18,17 @@ function tickets({ sold, capacity }: Pick<EventRow, "sold" | "capacity">): strin
   return `${count(sold)} / ${count(capacity)}`;
 }
 
-export function EventRowItem({ event }: { event: EventRow }) {
+export function EventRowItem({ event, nowIso }: { event: EventRow; nowIso: string }) {
   const place = [event.venue.name, event.venue.city].filter(Boolean).join(" · ");
   const zone = `${event.timezone} · ${utcOffset(event.timezone, new Date(event.startsAt))}`;
   const pendingReview = isPendingReviewStatus(event.status);
   const isDraft = !isPublishedStatus(event.status);
+  const startsAt = Date.parse(event.startsAt);
+  const now = Date.parse(nowIso);
+  const publishDisabledReason =
+    Number.isFinite(startsAt) && Number.isFinite(now) && startsAt <= now
+      ? "Update the date before publishing."
+      : null;
   const coverSrc = eventCoverSrc(event.coverImageUrl, event.id);
 
   return (
@@ -68,7 +74,7 @@ export function EventRowItem({ event }: { event: EventRow }) {
             Manage event
           </Link>
           {isDraft && !pendingReview ? (
-            <PublishEventButton experienceId={event.id} />
+            <PublishEventButton experienceId={event.id} disabledReason={publishDisabledReason} />
           ) : null}
         </div>
       </div>

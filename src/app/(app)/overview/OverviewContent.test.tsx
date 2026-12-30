@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockOverview } from "@/lib/overview/mock";
 import type { Overview } from "@/lib/overview/types";
 import { OverviewContent } from "./OverviewContent";
 
@@ -54,7 +53,7 @@ const full: Overview = {
     ],
     total: 1,
   },
-  mock: mockOverview(),
+  attention: [],
 };
 
 beforeEach(() => {
@@ -75,7 +74,10 @@ describe("OverviewContent", () => {
     expect(
       screen.getByRole("heading", { name: "Your attention, in order" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Team activity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Team activity/ })).toBeInTheDocument();
+    expect(screen.getByText(/Room reactions are not connected/)).toBeInTheDocument();
+    expect(screen.queryByText(/312 reactions/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/13 moments waiting/)).not.toBeInTheDocument();
   });
 
   test("sends a signed-out visitor to sign in", async () => {
@@ -127,7 +129,7 @@ describe("OverviewContent", () => {
     expect(
       screen.queryByRole("heading", { name: "Neon Solstice." }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Team activity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Team activity/ })).toBeInTheDocument();
   });
 });
 

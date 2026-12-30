@@ -85,7 +85,6 @@ const UNAUTHORIZED: Failure = {
   message: "Sign in to continue.",
 };
 
-const CURRENCY_FALLBACKS = ["NGN", "GBP", "GHS", "KES", "USD", "EUR"];
 
 export function listOrdersPage(
   bearer: string,
@@ -480,7 +479,9 @@ export async function getSales(options?: {
   const currencies = Array.from(
     new Set([
       currency,
-      ...CURRENCY_FALLBACKS,
+      ...orderRows
+        .map((row) => row.currency?.trim())
+        .filter((value): value is string => Boolean(value)),
       ...ticketTypes
         .map((ticket) => ticket.price?.currency?.trim())
         .filter((value): value is string => Boolean(value)),
@@ -571,6 +572,7 @@ export async function getSales(options?: {
         },
       ],
     },
+    ordersTotal,
     recentOrders: {
       paidCount: `${ordersTotal.toLocaleString("en-GB")} orders`,
       orders: recentOrders,
